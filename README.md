@@ -1,47 +1,79 @@
-# Smart Gas Leakage Monitoring System with OLED Display and Blynk IoT Alerts
+# 📚 Library Management System (LMS)
 
-## Overview
-Enhances the ESP32 + MQ-2 gas detector with a local 128×64 I2C SSD1306 OLED status screen (`SAFE` / `ALERT`), live Blynk telemetry on `V0`, and edge-triggered push notifications (`gas_leak_level`) when readings exceed `1800` on the ESP32's 12-bit ADC.
+A **Library Management System** built with **Python Tkinter** for the GUI and **SQLite** for the backend database.  
+This application allows **Admin Staff** and **Students** to manage library operations through a user-friendly, cross-platform interface with persistent storage and secure authentication.
 
-## Hardware Requirements
-- ESP32 Development Board
-- 1x MQ-2 Gas Sensor Module
-- 1x 0.96" I2C SSD1306 OLED Display (128×64, I2C address `0x3C`)
-- Breadboard and jumper wires
+---
 
-## Circuit Diagram
-```text
-  ESP32 DevKit V1                 MQ-2 Gas Sensor
- +---------------+               +---------------+
- |     VIN (5V)  |-------------->| VCC           |
- |       GPIO 34 |<--------------| AOUT          |
- |           GND |---+---------->| GND           |
- |               |   |           +---------------+
- |               |   |            SSD1306 OLED (0x3C)
- |               |   |           +---------------+
- |          3.3V |---|---------->| VCC           |
- |       GPIO 21 |---|---------->| SDA           |
- |       GPIO 22 |---|---------->| SCL           |
- |               |   +---------->| GND           |
- +---------------+               +---------------+
+## ✨ Key Features
+- **Role-Based Access Control:** Separate permissions for **Admin Staff** (full management) and **Students** (view and search).
+- **Secure Authentication:** Salted `PBKDF2-HMAC-SHA256` password hashing and parameterized SQLite queries to prevent SQL injection.
+- **Cross-Platform Support:** Automatically resolves database paths (`~/Documents/Library Database/mydatabase.db`), window maximization, and `ttk` themes across Windows, macOS, and Linux.
+- **Book Management:** Add, delete, view, search by subject, issue, and return books with live status tracking.
+
+---
+
+## 🗄️ Database Schema
+The system uses **SQLite** stored at `~/Documents/Library Database/mydatabase.db` with the following tables:
+
+| Table Name    | Purpose                                        |
+|---------------|------------------------------------------------|
+| `empdetail`   | Employee/Admin staff credentials (hashed)      |
+| `studetail`   | Student credentials (hashed)                   |
+| `books`       | Book records (ID, Title, Subject, Author, Status) |
+| `issuedetail` | Issued book records linked to students & staff |
+
+---
+
+## ⚙️ Installation & Setup
+
+### Prerequisites
+- Python 3.x
+- Tkinter (pre-installed on Windows/macOS; on Debian/Ubuntu Linux run `sudo apt install python3-tk`)
+- SQLite3 (bundled with Python)
+
+### Steps
+```bash
+# Clone the repository
+git clone https://github.com/CodeX0610/Library-Management-System.git
+
+# Navigate into the project directory
+cd Library-Management-System
+
+# Run the application
+python LMS.py
 ```
 
-## Pin Configuration
-| Component | ESP32 GPIO | Protocol / Pin | Notes |
-| :--- | :--- | :--- | :--- |
-| MQ-2 `AOUT` | `GPIO 34` | Analog (`ADC1_CH6`) | Threshold `gasThreshold = 1800` (`0`–`4095`) |
-| SSD1306 `SDA` | `GPIO 21` | I2C Data | `Wire.begin(21, 22)` |
-| SSD1306 `SCL` | `GPIO 22` | I2C Clock | I2C address `0x3C` |
-| Blynk Telemetry | — | `V0` | Updated every 2000 ms |
+---
 
-## How It Works
-1. Initializes the SSD1306 display over I2C (`GPIO 21` SDA, `GPIO 22` SCL) and connects to Blynk Cloud.
-2. Every 2000 ms, reads `analogRead(34)`, pushes the value to `V0`, and renders the current value on the OLED.
-3. Displays `"ALERT"` and sends a single `Blynk.logEvent("gas_leak_level", ...)` notification when `gasValue > 1800` (using `gasAlertSent` latching to prevent notification spam); resets to `"SAFE"` once levels drop back to normal.
+## 🚀 Usage
+- ▶️ **Launch the application:**
+  ```bash
+  python LMS.py
+  ```
+- 📝 **Register:** Sign up as **Admin Staff** or **Student** using the top bar.
+- 🔑 **Login:** Enter your Unique ID, Password, and Role to access the system.
+- 📚 **Library Operations:**
+  - **Admin Staff:** Add, delete, view, search, issue, return books, and view issued book records.
+  - **Students:** View all books and search books by subject.
+- 🚪 **Logout:** End your session securely when finished.
 
-## Libraries Required
-- `WiFi` (ESP32 Arduino Core)
-- `Blynk` (`BlynkSimpleEsp32.h`)
-- `Wire` (ESP32 Arduino Core)
-- `Adafruit GFX Library`
-- `Adafruit SSD1306`
+---
+
+## 🧑‍💻 Author
+- **CodeX0610**
+
+---
+
+## 🤝 Contributing
+Contributions are welcome!
+1. Fork the repository
+2. Create a new branch (`feature-xyz`)
+3. Commit your changes
+4. Open a Pull Request
+
+---
+
+## 📜 License
+This project is licensed under the [MIT License](LICENSE).  
+You are free to use, modify, and distribute this software with attribution.
